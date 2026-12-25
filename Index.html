@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barrowmaze — Ficha de Personagem</title>
+  <!-- Tailwind CSS para layout responsivo e mobile-first -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes clássicas de estilo medieval/OSR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-bg: #f4ead5;
+      --paper-card: #faf3e4;
+      --paper-dark: #ede0c4;
+      --ink: #1f1a14;
+      --ink-muted: #5a4b3c;
+      --accent: #6b241d;
+      --border-ink: #1f1a14;
+    }
+
+    body {
+      background-color: #262019;
+      background-image: radial-gradient(circle at top, #3b3126 0%, #17130f 100%);
+      color: var(--ink);
+      font-family: 'Crimson Pro', Georgia, Times, serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', Georgia, Times, serif;
+    }
+
+    .font-ui {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Aparência de papel pergaminho envelhecido com borda dupla */
+    .sheet-paper {
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(110, 84, 52, 0.08) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(210, 189, 152, 0.25) 100%);
+      background-size: 18px 18px, 100% 100%;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px #1f1a14,
+        inset 0 0 0 6px #f4ead5,
+        inset 0 0 0 7px #5a4b3c;
+    }
+
+    /* Caixas ornamentadas para seções da ficha */
+    .ornate-box {
+      background: var(--paper-card);
+      border: 2px solid var(--border-ink);
+      box-shadow: 2px 2px 0 rgba(31, 26, 20, 0.14);
+      position: relative;
+    }
+
+    .ornate-box::before,
+    .ornate-box::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-color: var(--border-ink);
+      pointer-events: none;
+    }
+
+    .ornate-box::before {
+      top: 3px;
+      left: 3px;
+      border-top: 1px solid;
+      border-left: 1px solid;
+    }
+
+    .ornate-box::after {
+      bottom: 3px;
+      right: 3px;
+      border-bottom: 1px solid;
+      border-right: 1px solid;
+    }
+
+    /* Campos de texto estilo linha preenchível */
+    .field-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid #45382b;
+      color: var(--ink);
+      width: 100%;
+      padding: 4px 2px;
+      font-size: 1.02rem;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+      border-radius: 0;
+    }
+
+    .field-input:focus {
+      border-bottom-color: var(--accent);
+      background-color: rgba(107, 36, 29, 0.05);
+    }
+
+    .field-textarea {
+      background: rgba(255, 255, 255, 0.45);
+      border: 1.5px solid #45382b;
+      color: var(--ink);
+      width: 100%;
+      padding: 8px;
+      font-size: 1rem;
+      line-height: 1.45;
+      outline: none;
+      border-radius: 4px;
+      resize: vertical;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(107, 36, 29, 0.14);
+    }
+
+    /* Escudo para Classe de Armadura (CA) */
+    .shield-shape {
+      clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 50% 100%, 0% 70%);
+      background: var(--border-ink);
+      padding: 2.5px;
+    }
+
+    .shield-inner {
+      clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 50% 100%, 0% 70%);
+      background: var(--paper-card);
+    }
+
+    /* Pentágono para Pontos de Vida (PV) */
+    .pentagon-shape {
+      clip-path: polygon(50% 0%, 100% 34%, 82% 100%, 18% 100%, 0% 34%);
+      background: var(--border-ink);
+      padding: 2.5px;
+    }
+
+    .pentagon-inner {
+      clip-path: polygon(50% 0%, 100% 34%, 82% 100%, 18% 100%, 0% 34%);
+      background: var(--paper-card);
+    }
+
+    /* Caixinhas clicáveis de munição */
+    .ammo-box {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid var(--border-ink);
+      background: #fffdf8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .ammo-box:active {
+      transform: scale(0.92);
+    }
+
+    .ammo-box.used {
+      background: var(--border-ink);
+      color: var(--paper-bg);
+    }
+
+    /* Botões de aba */
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: var(--paper-bg);
+      border-color: var(--ink);
+      box-shadow: inset 0 -3px 0 #b88c55;
+    }
+
+    /* Remove setas nativas dos inputs numéricos */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-2 px-2 sm:py-6 sm:px-4">
+  <div class="max-w-3xl mx-auto sheet-paper rounded-lg overflow-hidden">
+
+    <!-- Topo / Cabeçalho da Ficha -->
+    <header class="px-4 pt-5 pb-3 border-b-2 border-[#1f1a14] bg-[#ede0c4]/80">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="text-center sm:text-left">
+          <h1 class="font-display text-3xl sm:text-4xl font-black tracking-[0.14em] text-[#1f1a14] leading-none">
+            BARROWMAZE
+          </h1>
+          <p class="text-[11px] uppercase tracking-[0.22em] text-[#5a4b3c] mt-1 font-ui font-medium">
+            Ficha de Personagem • Old-School (OSR)
+          </p>
+        </div>
+
+        <div class="flex items-center justify-center sm:justify-end">
+          <span id="save-status" class="font-ui text-[11px] px-2.5 py-1 rounded bg-[#e2d3b3] text-[#2e251c] font-medium border border-[#9e8c70]">
+            Salvo no navegador
+          </span>
+        </div>
+      </div>
+
+      <!-- Navegação por Abas -->
+      <nav class="grid grid-cols-2 gap-2 mt-4 font-ui" aria-label="Páginas da Ficha">
+        <button type="button" data-tab="frente" class="tab-btn active py-2.5 px-3 rounded border-2 border-[#1f1a14] text-sm font-semibold tracking-wide bg-[#faf3e4] text-[#1f1a14]">
+          Frente
+        </button>
+        <button type="button" data-tab="verso" class="tab-btn py-2.5 px-3 rounded border-2 border-[#1f1a14] text-sm font-semibold tracking-wide bg-[#faf3e4] text-[#1f1a14]">
+          Verso
+        </button>
+      </nav>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="p-3 sm:p-6">
+
+      <!-- ==================== ABA 1: FRENTE ==================== -->
+      <section id="tab-frente" class="space-y-5">
+
+        <!-- 1. Identidade do Personagem -->
+        <div class="ornate-box rounded p-3 sm:p-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-6">
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Nome do personagem</label>
+              <input type="text" data-field="nome" class="field-input font-display font-bold text-lg" placeholder="Ex: Aldric, o Valente" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Classe</label>
+              <input type="text" data-field="classe" class="field-input font-semibold" placeholder="Ex: Guerreiro" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Nível</label>
+              <input type="number" data-field="nivel" class="field-input font-bold text-center text-lg" placeholder="1" />
+            </div>
+
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Divindade</label>
+              <input type="text" data-field="divindade" class="field-input" placeholder="Ex: St. Ygg" />
+            </div>
+            <div class="grid grid-cols-3 gap-2 sm:col-span-8">
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Idade</label>
+                <input type="text" data-field="idade" class="field-input text-center" placeholder="24" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Altura</label>
+                <input type="text" data-field="altura" class="field-input text-center" placeholder="1,78m" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Peso</label>
+                <input type="text" data-field="peso" class="field-input text-center" placeholder="76kg" />
+              </div>
+            </div>
+
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Experiência</label>
+              <input type="text" data-field="xp" class="field-input" placeholder="0 / 2.000" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">% Bônus</label>
+              <input type="text" data-field="bonusXp" class="field-input text-center" placeholder="+0%" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Alinhamento</label>
+              <input type="text" data-field="alinhamento" class="field-input" placeholder="Leal / Neutro / Caótico" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Status Principais & Retrato -->
+        <div class="ornate-box rounded p-3 sm:p-4">
+          <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] text-center border-b border-[#8c7a64] pb-1 mb-4">
+            Status Principais &amp; Retrato
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- Esquerda: Pontos de Vida e Ferimentos -->
+            <div class="md:col-span-3 flex flex-row md:flex-col items-center justify-around gap-3">
+              <div class="flex flex-col items-center">
+                <span class="text-[11px] uppercase font-ui font-bold text-[#5a4b3c] mb-1 text-center">Pontos de vida</span>
+                <div class="pentagon-shape w-24 h-24">
+                  <div class="pentagon-inner w-full h-full flex items-center justify-center pt-3">
+                    <input type="text" data-field="pvMax" class="w-16 text-center bg-transparent font-display text-2xl font-black outline-none" placeholder="0" aria-label="Pontos de vida" />
+                  </div>
+                </div>
+              </div>
+              <div class="w-32 md:w-full">
+                <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c] text-center">Ferimentos</label>
+                <input type="text" data-field="ferimentos" class="field-input text-center font-bold text-lg" placeholder="0" />
+              </div>
+            </div>
+
+            <!-- Centro: Retrato do Personagem (upload em base64 no localStorage) -->
+            <div class="md:col-span-6 flex flex-col items-center">
+              <div id="portrait-container" class="w-full max-w-[230px] aspect-[3/4] border-2 border-[#1f1a14] bg-[#e9dcc0] rounded overflow-hidden relative cursor-pointer group shadow-inner flex items-center justify-center">
+                <img id="portrait-img" src="" alt="Retrato do personagem" class="w-full h-full object-cover hidden" />
+                <div id="portrait-placeholder" class="text-center p-4 text-[#5a4b3c]">
+                  <svg class="w-12 h-12 mx-auto mb-2 opacity-60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" />
+                  </svg>
+                  <p class="font-display text-xs uppercase tracking-widest font-bold">Toque para enviar</p>
+                  <p class="font-ui text-[11px] mt-0.5">Retrato do personagem</p>
+                </div>
+                <div class="absolute inset-x-0 bottom-0 bg-[#1f1a14]/75 text-[#f4ead5] text-[11px] font-ui text-center py-1 opacity-0 group-hover:opacity-100 transition">
+                  Trocar foto
+                </div>
+              </div>
+              <input type="file" id="portrait-input" accept="image/*" class="hidden" />
+              <div id="portrait-actions" class="hidden flex items-center gap-3 mt-2 font-ui text-xs">
+                <button type="button" id="btn-change-portrait" class="underline text-[#1f1a14] font-medium">Trocar foto</button>
+                <button type="button" id="btn-remove-portrait" class="underline text-[#6b241d] font-medium">Remover</button>
+              </div>
+            </div>
+
+            <!-- Direita: Classe de Armadura, Tipo e Movimento -->
+            <div class="md:col-span-3 flex flex-row md:flex-col items-center justify-around gap-3">
+              <div class="flex flex-col items-center">
+                <span class="text-[11px] uppercase font-ui font-bold text-[#5a4b3c] mb-1 text-center">Classe de armadura</span>
+                <div class="shield-shape w-24 h-24">
+                  <div class="shield-inner w-full h-full flex items-center justify-center pb-2">
+                    <input type="text" data-field="ca" class="w-16 text-center bg-transparent font-display text-2xl font-black outline-none" placeholder="9" aria-label="Classe de armadura" />
+                  </div>
+                </div>
+              </div>
+              <div class="w-36 md:w-full space-y-2">
+                <div>
+                  <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c] text-center">Tipo de armadura</label>
+                  <input type="text" data-field="tipoArmadura" class="field-input text-center text-sm" placeholder="Couro / Cota..." />
+                </div>
+                <div>
+                  <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c] text-center">Movimento</label>
+                  <input type="text" data-field="movimento" class="field-input text-center font-bold" placeholder="9m / 30'" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Atributos e 4. Jogadas de Proteção -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Atributos -->
+          <div class="ornate-box rounded p-3 sm:p-4 md:col-span-7">
+            <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] text-center border-b border-[#8c7a64] pb-1 mb-3">
+              Atributos
+            </h2>
+            <div class="space-y-2.5">
+              <!-- Força -->
+              <div class="flex items-center gap-3 pb-2 border-b border-[#d4c5a8]">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center shadow-sm">
+                  <input type="number" data-field="forca" class="w-10 text-center bg-transparent font-display font-black text-xl outline-none" placeholder="10" aria-label="Força" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-display font-bold text-sm uppercase">Força</div>
+                  <div class="grid grid-cols-2 gap-2 mt-0.5">
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Corpo a corpo
+                      <input type="text" data-field="modForMelee" class="field-input text-xs py-0.5 font-semibold" placeholder="+0" />
+                    </label>
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Portas
+                      <input type="text" data-field="modForPortas" class="field-input text-xs py-0.5 font-semibold" placeholder="2 em 6" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inteligência -->
+              <div class="flex items-center gap-3 pb-2 border-b border-[#d4c5a8]">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center shadow-sm">
+                  <input type="number" data-field="inteligencia" class="w-10 text-center bg-transparent font-display font-black text-xl outline-none" placeholder="10" aria-label="Inteligência" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-display font-bold text-sm uppercase">Inteligência</div>
+                  <div class="grid grid-cols-2 gap-2 mt-0.5">
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Idiomas
+                      <input type="text" data-field="modIntIdiomas" class="field-input text-xs py-0.5 font-semibold" placeholder="Comum" />
+                    </label>
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Erudição
+                      <input type="text" data-field="modIntErudicao" class="field-input text-xs py-0.5 font-semibold" placeholder="Alfabetizado" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sabedoria -->
+              <div class="flex items-center gap-3 pb-2 border-b border-[#d4c5a8]">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center shadow-sm">
+                  <input type="number" data-field="sabedoria" class="w-10 text-center bg-transparent font-display font-black text-xl outline-none" placeholder="10" aria-label="Sabedoria" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-display font-bold text-sm uppercase">Sabedoria</div>
+                  <div class="mt-0.5">
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">JP contra Magia
+                      <input type="text" data-field="modSabMagia" class="field-input text-xs py-0.5 font-semibold" placeholder="+0" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Destreza -->
+              <div class="flex items-center gap-3 pb-2 border-b border-[#d4c5a8]">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center shadow-sm">
+                  <input type="number" data-field="destreza" class="w-10 text-center bg-transparent font-display font-black text-xl outline-none" placeholder="10" aria-label="Destreza" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-display font-bold text-sm uppercase">Destreza</div>
+                  <div class="grid grid-cols-3 gap-2 mt-0.5">
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">CA
+                      <input type="text" data-field="modDesCA" class="field-input text-xs py-0.5 font-semibold" placeholder="+0" />
+                    </label>
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Projéteis
+                      <input type="text" data-field="modDesProjeteis" class="field-input text-xs py-0.5 font-semibold" placeholder="+0" />
+                    </label>
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Iniciativa
+                      <input type="text" data-field="modDesInic" class="field-input text-xs py-0.5 font-semibold" placeholder="+0" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Constituição -->
+              <div class="flex items-center gap-3 pb-2 border-b border-[#d4c5a8]">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center shadow-sm">
+                  <input type="number" data-field="constituicao" class="w-10 text-center bg-transparent font-display font-black text-xl outline-none" placeholder="10" aria-label="Constituição" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-display font-bold text-sm uppercase">Constituição</div>
+                  <div class="mt-0.5">
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Pontos de vida
+                      <input type="text" data-field="modConPV" class="field-input text-xs py-0.5 font-semibold" placeholder="+0" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Carisma -->
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center shadow-sm">
+                  <input type="number" data-field="carisma" class="w-10 text-center bg-transparent font-display font-black text-xl outline-none" placeholder="10" aria-label="Carisma" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-display font-bold text-sm uppercase">Carisma</div>
+                  <div class="grid grid-cols-3 gap-2 mt-0.5">
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Reação
+                      <input type="text" data-field="modCarReacao" class="field-input text-xs py-0.5 font-semibold" placeholder="+0" />
+                    </label>
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Auxiliares
+                      <input type="text" data-field="modCarAux" class="field-input text-xs py-0.5 font-semibold" placeholder="4" />
+                    </label>
+                    <label class="text-[11px] font-ui text-[#5a4b3c]">Lealdade
+                      <input type="text" data-field="modCarLealdade" class="field-input text-xs py-0.5 font-semibold" placeholder="7" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Jogadas de Proteção -->
+          <div class="ornate-box rounded p-3 sm:p-4 md:col-span-5">
+            <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] text-center border-b border-[#8c7a64] pb-1 mb-3">
+              Jogadas de Proteção
+            </h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center">
+                  <input type="number" data-field="jpMorte" class="w-10 text-center bg-transparent font-display font-black text-lg outline-none" placeholder="12" aria-label="JP Morte" />
+                </div>
+                <span class="font-display font-bold text-sm">Morte</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center">
+                  <input type="number" data-field="jpVarinha" class="w-10 text-center bg-transparent font-display font-black text-lg outline-none" placeholder="13" aria-label="JP Varinha" />
+                </div>
+                <span class="font-display font-bold text-sm">Varinha</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center">
+                  <input type="number" data-field="jpPetrificacao" class="w-10 text-center bg-transparent font-display font-black text-lg outline-none" placeholder="14" aria-label="JP Petrificação" />
+                </div>
+                <span class="font-display font-bold text-sm">Petrificação</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center">
+                  <input type="number" data-field="jpSopro" class="w-10 text-center bg-transparent font-display font-black text-lg outline-none" placeholder="15" aria-label="JP Sopro" />
+                </div>
+                <span class="font-display font-bold text-sm">Sopro</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 shrink-0 rounded-full border-2 border-[#1f1a14] bg-[#fffdf8] flex items-center justify-center">
+                  <input type="number" data-field="jpFeitico" class="w-10 text-center bg-transparent font-display font-black text-lg outline-none" placeholder="16" aria-label="JP Feitiço" />
+                </div>
+                <span class="font-display font-bold text-sm">Feitiço</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Armas e Contador de Munição -->
+        <div class="ornate-box rounded p-3 sm:p-4">
+          <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] text-center border-b border-[#8c7a64] pb-1 mb-3">
+            Armas
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Empunhadura</label>
+              <input type="text" data-field="armaPrincipal" class="field-input" placeholder="Ex: Espada Longa (1d8)" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Secundária</label>
+              <input type="text" data-field="armaSecundaria" class="field-input" placeholder="Ex: Adaga (1d4) / Escudo" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c]">Projétil</label>
+              <input type="text" data-field="armaProjetil" class="field-input" placeholder="Ex: Arco Curto (1d6) — Alcance 15/30/45m" />
+            </div>
+          </div>
+
+          <!-- Contador Interativo de Munição -->
+          <div class="mt-3 pt-3 border-t border-[#d4c5a8]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-ui font-semibold text-[#5a4b3c] uppercase tracking-wider">
+                Munição (flechas / virotes)
+              </span>
+              <div class="flex items-center gap-2 font-ui">
+                <span id="ammo-count" class="text-xs font-bold text-[#1f1a14]">20 / 20</span>
+                <button type="button" id="btn-reset-ammo" class="text-[11px] underline text-[#6b241d]">
+                  Restaurar
+                </button>
+              </div>
+            </div>
+            <div id="ammo-grid" class="flex flex-wrap gap-1.5 justify-center sm:justify-start"></div>
+          </div>
+        </div>
+
+        <!-- 6. Jogadas de Ataque -->
+        <div class="ornate-box rounded p-3 sm:p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#8c7a64] pb-2 mb-3">
+            <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em]">
+              Jogadas de Ataque
+            </h2>
+            <div class="flex items-center gap-2 font-ui">
+              <label class="text-[11px] uppercase font-semibold text-[#5a4b3c]">THAC0 / Bônus:</label>
+              <input type="text" data-field="thac0" class="w-20 text-center field-input font-bold py-0.5" placeholder="19" />
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-center border-collapse font-ui text-xs min-w-[420px]">
+              <thead>
+                <tr class="bg-[#ede0c4] text-[#1f1a14]">
+                  <th class="border border-[#1f1a14] py-1 px-1">CA</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">0</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">1</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">2</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">3</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">4</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">5</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">6</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">7</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">8</th>
+                  <th class="border border-[#1f1a14] py-1 px-1">9</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="bg-[#fffdf8]">
+                  <td class="border border-[#1f1a14] py-1 px-1 font-bold bg-[#f1e6cf]">Alvo</td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA0" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="19" /></td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA1" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="18" /></td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA2" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="17" /></td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA3" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="16" /></td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA4" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="15" /></td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA5" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="14" /></td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA6" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="13" /></td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA7" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="12" /></td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA8" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="11" /></td>
+                  <td class="border border-[#1f1a14] p-0"><input type="text" data-field="atkCA9" class="w-full py-1.5 text-center bg-transparent outline-none font-bold" placeholder="10" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-3">
+            <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c] mb-1">Notas de ataque / bônus</label>
+            <input type="text" data-field="notasAtaque" class="field-input text-sm" placeholder="Ex: +1 corpo a corpo (FOR), +2 contra mortos-vivos..." />
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: VERSO ==================== -->
+      <section id="tab-verso" class="hidden space-y-5">
+
+        <!-- Idiomas & Antecedentes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="ornate-box rounded p-3 sm:p-4">
+            <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] border-b border-[#8c7a64] pb-1 mb-2">
+              Idiomas
+            </h2>
+            <textarea data-field="idiomas" rows="3" class="field-textarea" placeholder="Comum, Alinhamento, Élfico, Anão..."></textarea>
+          </div>
+          <div class="ornate-box rounded p-3 sm:p-4">
+            <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] border-b border-[#8c7a64] pb-1 mb-2">
+              Antecedentes
+            </h2>
+            <textarea data-field="antecedentes" rows="3" class="field-textarea" placeholder="Origem, história, motivações..."></textarea>
+          </div>
+        </div>
+
+        <!-- Equipamento -->
+        <div class="ornate-box rounded p-3 sm:p-4">
+          <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] border-b border-[#8c7a64] pb-1 mb-2">
+            Equipamento
+          </h2>
+          <textarea data-field="equipamento" rows="6" class="field-textarea" placeholder="- Mochila&#10;- 10 Tochas&#10;- Corda de cânhamo (15m)&#10;- Rações de viagem (7 dias)&#10;- Pé de cabra"></textarea>
+        </div>
+
+        <!-- Riquezas -->
+        <div class="ornate-box rounded p-3 sm:p-4">
+          <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] border-b border-[#8c7a64] pb-1 mb-3">
+            Riquezas
+          </h2>
+          <div class="grid grid-cols-5 gap-2 mb-3">
+            <div class="text-center">
+              <label class="block text-[11px] font-ui font-bold text-[#5a4b3c]">PC</label>
+              <input type="number" data-field="pc" class="field-input text-center font-bold" placeholder="0" />
+            </div>
+            <div class="text-center">
+              <label class="block text-[11px] font-ui font-bold text-[#5a4b3c]">PP</label>
+              <input type="number" data-field="pp" class="field-input text-center font-bold" placeholder="0" />
+            </div>
+            <div class="text-center">
+              <label class="block text-[11px] font-ui font-bold text-[#5a4b3c]">PE</label>
+              <input type="number" data-field="pe" class="field-input text-center font-bold" placeholder="0" />
+            </div>
+            <div class="text-center">
+              <label class="block text-[11px] font-ui font-bold text-[#5a4b3c]">PO</label>
+              <input type="number" data-field="po" class="field-input text-center font-bold" placeholder="0" />
+            </div>
+            <div class="text-center">
+              <label class="block text-[11px] font-ui font-bold text-[#5a4b3c]">PL</label>
+              <input type="number" data-field="pl" class="field-input text-center font-bold" placeholder="0" />
+            </div>
+          </div>
+          <label class="block text-[11px] uppercase tracking-wider font-ui font-semibold text-[#5a4b3c] mb-1">
+            Joias, Gemas &amp; Tesouros
+          </label>
+          <textarea data-field="tesouros" rows="2" class="field-textarea" placeholder="Cálice de prata (50 PO), rubi pequeno..."></textarea>
+        </div>
+
+        <!-- Auxiliares & Ajudantes -->
+        <div class="ornate-box rounded p-3 sm:p-4">
+          <div class="flex items-center justify-between border-b border-[#8c7a64] pb-2 mb-3">
+            <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em]">
+              Auxiliares &amp; Ajudantes
+            </h2>
+            <button type="button" id="btn-add-retainer" class="text-xs font-ui font-semibold px-3 py-1.5 rounded bg-[#1f1a14] text-[#f4ead5] hover:bg-[#3a3026] transition">
+              + Adicionar
+            </button>
+          </div>
+          <div id="retainers-list" class="space-y-3"></div>
+          <p id="retainers-empty" class="text-xs font-ui text-[#5a4b3c] italic text-center py-2">
+            Nenhum auxiliar ou ajudante registrado ainda.
+          </p>
+        </div>
+
+        <!-- Anotações Gerais -->
+        <div class="ornate-box rounded p-3 sm:p-4">
+          <h2 class="font-display text-sm font-bold uppercase tracking-[0.18em] border-b border-[#8c7a64] pb-1 mb-2">
+            Anotações
+          </h2>
+          <textarea data-field="anotacoes" rows="6" class="field-textarea" placeholder="Rumores, pistas de masmorra, nomes de NPCs, mapas..."></textarea>
+        </div>
+      </section>
+    </main>
+
+    <!-- Rodapé com Barra de Ferramentas de Backup -->
+    <footer class="px-4 py-4 border-t-2 border-[#1f1a14] bg-[#ede0c4]/80 font-ui">
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+        <button type="button" id="btn-export" class="text-xs px-3 py-2 rounded bg-[#faf3e4] hover:bg-[#e5d6b7] border border-[#1f1a14] font-medium transition">
+          Exportar Backup (JSON)
+        </button>
+        <button type="button" id="btn-import" class="text-xs px-3 py-2 rounded bg-[#faf3e4] hover:bg-[#e5d6b7] border border-[#1f1a14] font-medium transition">
+          Importar Backup (JSON)
+        </button>
+        <input type="file" id="import-file" accept=".json,application/json" class="hidden" />
+        <button type="button" id="btn-reset" class="text-xs px-3 py-2 rounded bg-[#6b241d] hover:bg-[#521a15] text-[#faf3e4] border border-[#1f1a14] font-medium transition">
+          Limpar Ficha
+        </button>
+      </div>
+      <p class="text-center text-[11px] text-[#5a4b3c]">
+        Dados salvos localmente neste navegador (localStorage • chave: <code>barrowmaze_ficha_v1</code>)
+      </p>
+    </footer>
+  </div>
+
+  <!-- Modal customizado para confirmação (sem alert/confirm nativo) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 font-ui">
+    <div class="sheet-paper rounded-lg max-w-sm w-full p-5 text-center">
+      <h3 class="font-display text-lg font-bold text-[#1f1a14]">Limpar Ficha?</h3>
+      <p class="text-sm text-[#45382b] mt-2">
+        Todos os campos preenchidos, retrato e auxiliares serão apagados do navegador. Deseja continuar?
+      </p>
+      <div class="flex justify-center gap-3 mt-5">
+        <button type="button" id="btn-cancel-reset" class="px-4 py-2 rounded border border-[#1f1a14] bg-[#faf3e4] text-sm font-medium">
+          Cancelar
+        </button>
+        <button type="button" id="btn-confirm-reset" class="px-4 py-2 rounded border border-[#1f1a14] bg-[#6b241d] text-[#faf3e4] text-sm font-semibold">
+          Sim, limpar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "barrowmaze_ficha_v1";
+    const AMMO_TOTAL = 20;
+
+    function createDefaultState() {
+      return {
+        fields: {},
+        ammo: Array(AMMO_TOTAL).fill(false),
+        portrait: "",
+        retainers: []
+      };
+    }
+
+    let state = createDefaultState();
+    const saveStatusEl = document.getElementById("save-status");
+    let saveTimer = null;
+
+    function setSaveStatus(text) {
+      saveStatusEl.textContent = text;
+    }
+
+    // Salva automaticamente no localStorage
+    function saveState() {
+      clearTimeout(saveTimer);
+      setSaveStatus("Salvando...");
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          setSaveStatus("Salvo no navegador");
+        } catch (err) {
+          setSaveStatus("Erro: limite de espaço");
+        }
+      }, 180);
+    }
+
+    // Carrega do localStorage ao abrir a página
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state = {
+              fields: parsed.fields || {},
+              ammo: Array.isArray(parsed.ammo) && parsed.ammo.length === AMMO_TOTAL
+                ? parsed.ammo
+                : Array(AMMO_TOTAL).fill(false),
+              portrait: parsed.portrait || "",
+              retainers: Array.isArray(parsed.retainers) ? parsed.retainers : []
+            };
+          }
+        }
+      } catch (err) {
+        state = createDefaultState();
+      }
+    }
+
+    function applyStateToUI() {
+      document.querySelectorAll("[data-field]").forEach((el) => {
+        const key = el.getAttribute("data-field");
+        el.value = state.fields[key] ?? "";
+      });
+      renderAmmo();
+      renderPortrait();
+      renderRetainers();
+    }
+
+    // Navegação por Abas (Frente / Verso)
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-frente").classList.toggle("hidden", target !== "frente");
+        document.getElementById("tab-verso").classList.toggle("hidden", target !== "verso");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // Listeners de todos os campos de texto/número
+    document.querySelectorAll("[data-field]").forEach((el) => {
+      el.addEventListener("input", () => {
+        const key = el.getAttribute("data-field");
+        state.fields[key] = el.value;
+        saveState();
+      });
+    });
+
+    // Upload e remoção do retrato (Base64 no localStorage)
+    const portraitContainer = document.getElementById("portrait-container");
+    const portraitInput = document.getElementById("portrait-input");
+    const portraitImg = document.getElementById("portrait-img");
+    const portraitPlaceholder = document.getElementById("portrait-placeholder");
+    const portraitActions = document.getElementById("portrait-actions");
+
+    function renderPortrait() {
+      if (state.portrait) {
+        portraitImg.src = state.portrait;
+        portraitImg.classList.remove("hidden");
+        portraitPlaceholder.classList.add("hidden");
+        portraitActions.classList.remove("hidden");
+      } else {
+        portraitImg.src = "";
+        portraitImg.classList.add("hidden");
+        portraitPlaceholder.classList.remove("hidden");
+        portraitActions.classList.add("hidden");
+      }
+    }
+
+    portraitContainer.addEventListener("click", () => portraitInput.click());
+    document.getElementById("btn-change-portrait").addEventListener("click", () => portraitInput.click());
+
+    portraitInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.portrait = reader.result;
+        renderPortrait();
+        saveState();
+      };
+      reader.readAsDataURL(file);
+      portraitInput.value = "";
+    });
+
+    document.getElementById("btn-remove-portrait").addEventListener("click", () => {
+      state.portrait = "";
+      portraitInput.value = "";
+      renderPortrait();
+      saveState();
+    });
+
+    // Contador interativo de munição
+    const ammoGrid = document.getElementById("ammo-grid");
+    const ammoCountEl = document.getElementById("ammo-count");
+
+    function renderAmmo() {
+      ammoGrid.innerHTML = "";
+      let remaining = 0;
+      state.ammo.forEach((used, idx) => {
+        if (!used) remaining++;
+        const box = document.createElement("button");
+        box.type = "button";
+        box.className = "ammo-box font-ui text-xs font-bold" + (used ? " used" : "");
+        box.setAttribute("aria-label", `Munição ${idx + 1}: ${used ? "gasta" : "disponível"}`);
+        box.textContent = used ? "✕" : "";
+        box.addEventListener("click", () => {
+          state.ammo[idx] = !state.ammo[idx];
+          renderAmmo();
+          saveState();
+        });
+        ammoGrid.appendChild(box);
+      });
+      ammoCountEl.textContent = `${remaining} / ${AMMO_TOTAL}`;
+    }
+
+    document.getElementById("btn-reset-ammo").addEventListener("click", () => {
+      state.ammo = Array(AMMO_TOTAL).fill(false);
+      renderAmmo();
+      saveState();
+    });
+
+    // Lista dinâmica de Auxiliares & Ajudantes
+    const retainersList = document.getElementById("retainers-list");
+    const retainersEmpty = document.getElementById("retainers-empty");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderRetainers() {
+      retainersList.innerHTML = "";
+      retainersEmpty.classList.toggle("hidden", state.retainers.length > 0);
+
+      state.retainers.forEach((ret, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-3 rounded border border-[#1f1a14] bg-[#fffdf8] space-y-2";
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-[#d4c5a8] pb-1">
+            <span class="font-display text-xs font-bold uppercase text-[#5a4b3c]">Auxiliar #${idx + 1}</span>
+            <button type="button" data-remove="${idx}" class="text-[11px] font-ui text-[#6b241d] font-semibold underline">Remover</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs font-ui">
+            <label class="col-span-2 sm:col-span-2">Nome
+              <input type="text" data-rkey="nome" class="field-input text-xs py-0.5 font-semibold" value="${escapeHtml(ret.nome)}" placeholder="Nome" />
+            </label>
+            <label class="sm:col-span-2">Classe
+              <input type="text" data-rkey="classe" class="field-input text-xs py-0.5" value="${escapeHtml(ret.classe)}" placeholder="Classe" />
+            </label>
+            <label>Nível
+              <input type="text" data-rkey="nivel" class="field-input text-xs py-0.5 text-center" value="${escapeHtml(ret.nivel)}" placeholder="1" />
+            </label>
+            <label>PV
+              <input type="text" data-rkey="pv" class="field-input text-xs py-0.5 text-center" value="${escapeHtml(ret.pv)}" placeholder="4" />
+            </label>
+            <label>CA
+              <input type="text" data-rkey="ca" class="field-input text-xs py-0.5 text-center" value="${escapeHtml(ret.ca)}" placeholder="9" />
+            </label>
+            <label class="sm:col-span-2">Armadura
+              <input type="text" data-rkey="armadura" class="field-input text-xs py-0.5" value="${escapeHtml(ret.armadura)}" placeholder="Couro" />
+            </label>
+            <label class="sm:col-span-2">Arma
+              <input type="text" data-rkey="arma" class="field-input text-xs py-0.5" value="${escapeHtml(ret.arma)}" placeholder="Lança" />
+            </label>
+            <label>Dano
+              <input type="text" data-rkey="dano" class="field-input text-xs py-0.5 text-center" value="${escapeHtml(ret.dano)}" placeholder="1d6" />
+            </label>
+            <label class="col-span-2 sm:col-span-6">Habilidades
+              <input type="text" data-rkey="habilidades" class="field-input text-xs py-0.5" value="${escapeHtml(ret.habilidades)}" placeholder="Carregar tochas, rastrear..." />
+            </label>
+          </div>
+        `;
+
+        card.querySelectorAll("[data-rkey]").forEach((input) => {
+          input.addEventListener("input", () => {
+            const key = input.getAttribute("data-rkey");
+            state.retainers[idx][key] = input.value;
+            saveState();
+          });
+        });
+
+        card.querySelector("[data-remove]").addEventListener("click", () => {
+          state.retainers.splice(idx, 1);
+          renderRetainers();
+          saveState();
+        });
+
+        retainersList.appendChild(card);
+      });
+    }
+
+    document.getElementById("btn-add-retainer").addEventListener("click", () => {
+      state.retainers.push({
+        nome: "", classe: "", nivel: "", pv: "", ca: "", armadura: "", arma: "", dano: "", habilidades: ""
+      });
+      renderRetainers();
+      saveState();
+    });
+
+    // Exportar Backup (JSON)
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const charName = (state.fields.nome || "personagem").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `barrowmaze-${charName}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setSaveStatus("Backup exportado");
+    });
+
+    // Importar Backup (JSON)
+    const importFile = document.getElementById("import-file");
+    document.getElementById("btn-import").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = {
+            fields: parsed.fields || {},
+            ammo: Array.isArray(parsed.ammo) && parsed.ammo.length === AMMO_TOTAL
+              ? parsed.ammo
+              : Array(AMMO_TOTAL).fill(false),
+            portrait: parsed.portrait || "",
+            retainers: Array.isArray(parsed.retainers) ? parsed.retainers : []
+          };
+          applyStateToUI();
+          saveState();
+          setSaveStatus("Backup importado");
+        } catch (err) {
+          setSaveStatus("JSON inválido");
+        }
+      };
+      reader.readAsText(file);
+      importFile.value = "";
+    });
+
+    // Modal de confirmação para Limpar Ficha
+    const confirmModal = document.getElementById("confirm-modal");
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      confirmModal.classList.remove("hidden");
+    });
+    document.getElementById("btn-cancel-reset").addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+    });
+    document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+      state = createDefaultState();
+      localStorage.removeItem(STORAGE_KEY);
+      applyStateToUI();
+      confirmModal.classList.add("hidden");
+      setSaveStatus("Ficha limpa");
+    });
+
+    // Inicialização
+    loadState();
+    applyStateToUI();
+  </script>
+</body>
+</html>
